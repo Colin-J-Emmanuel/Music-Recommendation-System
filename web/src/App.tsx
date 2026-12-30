@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Results } from './components/Results'
+import { Cover } from './components/Cover'
+import { Icon } from './components/Icon'
+import { Grid, Pair } from './components/Matches'
 import { MAX_SONGS, SongPicker } from './components/SongPicker'
 import { Story } from './components/Story'
+import { TopBar } from './components/TopBar'
 import { Tuning } from './components/Tuning'
-import { Wave } from './components/Wave'
 import { loadCatalog, type CatalogWithRaw } from './engine/catalog'
 import { DEFAULTS, recommend } from './engine/recommend'
+import { coverColour, type Rgb } from './browser/cover'
 
 const REPO = 'https://github.com/Colin-J-Emmanuel/Music-Recommendation-System'
 const OPENING_SONG = '5FG7Tl93LdH117jEKYl3Cm' // Essence, Wizkid and Tems
@@ -24,22 +27,23 @@ export default function App() {
 
   return (
     <>
-      <header className="top">
-        <h1>Cosine</h1>
-        <p>Pick songs you love. Get twenty more that sound like them.</p>
-      </header>
+      <TopBar />
       {catalog ? (
         <Mixer catalog={catalog} />
       ) : (
-        <main className="waiting" aria-busy={!failed}>
-          {failed ? (
-            <>
-              <p role="alert">The song catalog did not load. Check your connection, then try again.</p>
-              <button type="button" className="solid" onClick={load}>Try again</button>
-            </>
-          ) : (
-            <p role="status">Loading the song catalog…</p>
-          )}
+        <main aria-busy={!failed}>
+          <div className="intro">
+            <Headline />
+            {failed ? (
+              <div className="notice surface">
+                <p role="alert">The song catalog did not load. Check your connection, then try again.</p>
+                <button type="button" className="solid" onClick={load}>Try again</button>
+              </div>
+            ) : (
+              <p className="notice surface" role="status">Loading the song catalog…</p>
+            )}
+          </div>
+          {!failed && <div className="skeleton" aria-hidden="true"><i /><i /></div>}
         </main>
       )}
       <footer>
@@ -48,10 +52,30 @@ export default function App() {
           <a href="https://github.com/Just-Jaden">Jaden Hinton</a> and <a href="https://github.com/AnyaJajodia">Anya Jajodia</a>.{' '}
           <a href={REPO}>Read the code</a>.
         </p>
-        <p>Song data comes from public Kaggle datasets. Not affiliated with Spotify.</p>
+        <p>Song data comes from public Kaggle datasets. Covers and playback come from Spotify, which is not affiliated with this site.</p>
       </footer>
     </>
   )
+}
+
+const Headline = () => <h1>Pick songs you love. Get twenty more that sound like them.</h1>
+
+/** Tint the page with the main colour of a song's cover. */
+function useTint(id: string | undefined) {
+  useEffect(() => {
+    let live = true
+    const root = document.documentElement.style
+    const paint = (colour: Rgb | null) => {
+      if (!live) return
+      if (colour) root.setProperty('--tint', `rgb(${colour.join(' ')})`)
+      else root.removeProperty('--tint')
+    }
+    if (id) coverColour(id).then(paint)
+    else paint(null)
+    return () => {
+      live = false
+    }
+  }, [id])
 }
 
 function songsFromUrl(catalog: CatalogWithRaw): number[] {
@@ -72,41 +96,49 @@ function Mixer({ catalog }: { catalog: CatalogWithRaw }) {
     history.replaceState(null, '', `?songs=${ids}`)
   }
 
+  useTint(matches[0] && catalog.id[matches[0].closest])
+
+  const actions = {
+    playing,
+    canAdd: songs.length < MAX_SONGS,
+    onPlay: setPlaying,
+    onAdd: (row: number) => change([...songs, row]),
+  }
+
   return (
     <main className={playing === null ? undefined : 'has-player'}>
-      <Wave catalog={catalog} seed={matches[0]?.closest} match={matches[0]?.row} className="banner" />
-      <div className="desk">
-        <div className="controls">
-          <SongPicker catalog={catalog} songs={songs} onChange={change} />
-          <Tuning options={options} onChange={setOptions} />
-        </div>
-        {songs.length > 0 ? (
-          <Results catalog={catalog} matches={matches} severalSongs={songs.length > 1} playing={playing}
-            canAdd={songs.length < MAX_SONGS} onPlay={setPlaying} onAdd={(row) => change([...songs, row])} />
-        ) : (
-          <section className="empty">
-            <h2>Start with one song</h2>
-            <p>Search for one, or begin with one of these.</p>
-            <ul>
-              {catalog.team.filter((r) => !catalog.estimated.includes(r)).slice(0, 8).map((row) => (
-                <li key={row}>
-                  <button type="button" className="solid" onClick={() => change([row])}>
-                    {catalog.name[row]} <small>{catalog.artist[row]}</small>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+      <div className="intro">
+        <Headline />
+        <SongPicker catalog={catalog} songs={songs} onChange={change} />
       </div>
+      {matches.length > 0 ? (
+        <>
+          <Pair catalog={catalog} match={matches[0]} {...actions} />
+          <Tuning options={options} onChange={setOptions} />
+          <Grid catalog={catalog} matches={matches.slice(1)} all={matches} severalSongs={songs.length > 1} {...actions} />
+        </>
+      ) : (
+        <section className="more">
+          <div className="more-head"><h2>Start with one of these, or search for your own</h2></div>
+          <ul className="grid starters">
+            {catalog.team.filter((r) => !catalog.estimated.includes(r)).slice(0, 10).map((row) => (
+              <li key={row}>
+                <button type="button" onClick={() => change([row])}>
+                  <Cover catalog={catalog} row={row} />
+                  <strong>{catalog.name[row]}</strong>
+                  <small>{catalog.artist[row]}</small>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <Story catalog={catalog} />
       {playing !== null && (
-        <aside className="player" aria-label="Player">
+        <aside className="player glass" aria-label="Player">
           <iframe key={playing} title={`${catalog.name[playing]} on Spotify`} height="80"
             src={`https://open.spotify.com/embed/track/${catalog.id[playing]}`} allow="autoplay; clipboard-write; encrypted-media" />
-          <button type="button" className="icon" aria-label="Close player" onClick={() => setPlaying(null)}>
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg>
-          </button>
+          <button type="button" className="round" aria-label="Close player" onClick={() => setPlaying(null)}><Icon name="close" /></button>
         </aside>
       )}
     </main>

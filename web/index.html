@@ -2,11 +2,23 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Cosine: find songs that match the ones you love</title>
     <meta name="description" content="Pick a few songs and get twenty more that sound like them. No login." />
-    <meta name="theme-color" content="#eef0f6" />
+    <meta property="og:title" content="Cosine" />
+    <meta property="og:description" content="Pick songs you love. Get twenty more that sound like them." />
+    <meta name="theme-color" content="#f0f0f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e0a26" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://open.spotify.com" crossorigin />
+    <script>
+      ;(function () {
+        var saved
+        try { saved = localStorage.getItem('cosine-theme') } catch (e) {}
+        var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

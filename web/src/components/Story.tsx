@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { bpm, type CatalogWithRaw } from '../engine/catalog'
 import { recommend } from '../engine/recommend'
+import { Cover } from './Cover'
 
 const HAPPIER = '4RVwu0g32PAqgUiJoXsdF8'
 
@@ -15,20 +16,30 @@ export function Story({ catalog }: { catalog: CatalogWithRaw }) {
   ] as const
   const top = Math.max(...rows.map((r) => r[1]))
   return (
-    <section className="story" aria-labelledby="story-title">
+    <section className="story" id="how" aria-labelledby="story-title">
       <h2 id="story-title">The first version recommended silence</h2>
       <p className="lead">
-        This began as a linear algebra project at Columbia in 2024. Give that version Billie Eilish’s “Happier Than
-        Ever” and it answered with white noise and blank tracks.
+        This began as a linear algebra project at Columbia in 2024. Asked for songs like Billie Eilish’s “Happier
+        Than Ever”, that version answers with white noise and blank tracks.
       </p>
       <div className="versus">
         <div>
           <h3>What it said in 2024</h3>
-          <ol>{ev.legacyShowcase.map((s, i) => <li key={i}><strong>{s.name}</strong> <span>{s.artist.split(', ')[0]}, {s.tempo} BPM</span></li>)}</ol>
+          <ol>{ev.legacyShowcase.map((s, i) => (
+              <li key={i}>
+                <span className="cover flat" />
+                <span><strong>{s.name}</strong><br />{s.artist.split(', ')[0]}, {s.tempo} BPM</span>
+              </li>
+            ))}</ol>
         </div>
         <div>
           <h3>What it says now</h3>
-          <ol>{now.map((m) => <li key={m.row}><strong>{catalog.name[m.row]}</strong> <span>{catalog.artist[m.row]}, {bpm(catalog, m.row)} BPM</span></li>)}</ol>
+          <ol>{now.map((m) => (
+              <li key={m.row}>
+                <Cover catalog={catalog} row={m.row} />
+                <span><strong>{catalog.name[m.row]}</strong><br />{catalog.artist[m.row]}, {bpm(catalog, m.row)} BPM</span>
+              </li>
+            ))}</ol>
         </div>
       </div>
       <div className="columns">

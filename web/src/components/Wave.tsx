@@ -1,4 +1,4 @@
-import { memo, useMemo } from 'react'
+import { memo, useMemo, type CSSProperties } from 'react'
 import { zScores, type CatalogWithRaw } from '../engine/catalog'
 
 const W = 600
@@ -27,6 +27,10 @@ function path(catalog: CatalogWithRaw, row: number): string {
   return `${d}L${W} ${H}Z`
 }
 
+// Setting the shape in CSS as well lets browsers that can animate it do so, and
+// one wave then flows into the next. The rest just switch.
+const shape = (d: string) => ({ d: `path("${d}")` }) as CSSProperties
+
 interface Props {
   catalog: CatalogWithRaw
   seed?: number
@@ -34,14 +38,14 @@ interface Props {
   className?: string
 }
 
-/** Chosen song in pink, match in blue. Where they agree the inks overprint. */
+/** Chosen song in pink, match in blue. Where they agree the colours combine. */
 export const Wave = memo(function Wave({ catalog, seed, match, className = '' }: Props) {
   const pink = useMemo(() => (seed === undefined ? '' : path(catalog, seed)), [catalog, seed])
   const blue = useMemo(() => (match === undefined ? '' : path(catalog, match)), [catalog, match])
   return (
     <svg className={`wave ${className}`} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
-      {pink && <path className="wave-seed" d={pink} />}
-      {blue && <path className="wave-match" d={blue} />}
+      {pink && <path className="wave-seed" d={pink} style={shape(pink)} />}
+      {blue && <path className="wave-match" d={blue} style={shape(blue)} />}
     </svg>
   )
 })

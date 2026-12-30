@@ -1,7 +1,8 @@
 import { useDeferredValue, useId, useMemo, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
 import type { CatalogWithRaw } from '../engine/catalog'
 import { buildIndex, search, trackIds } from '../engine/search'
-import { Wave } from './Wave'
+import { Cover } from './Cover'
+import { Icon } from './Icon'
 
 export const MAX_SONGS = 12
 
@@ -66,8 +67,9 @@ export function SongPicker({ catalog, songs, onChange }: Props) {
 
   return (
     <section className="picker" aria-labelledby="picker-title">
-      <h2 id="picker-title">Your songs</h2>
+      <h2 id="picker-title" className="sr">Your songs</h2>
       <div className="search" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}>
+        <Icon name="search" />
         <input
           type="search"
           role="combobox"
@@ -76,7 +78,7 @@ export function SongPicker({ catalog, songs, onChange }: Props) {
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={showing && found.length ? `${listId}-${Math.min(active, found.length - 1)}` : undefined}
-          placeholder={full ? `${MAX_SONGS} songs is the limit` : 'Song, artist or Spotify link'}
+          placeholder={full ? `${MAX_SONGS} songs is the limit` : 'Add a song, artist or Spotify link'}
           disabled={full}
           value={query}
           onChange={(e) => {
@@ -117,21 +119,20 @@ export function SongPicker({ catalog, songs, onChange }: Props) {
       <ul className="chosen">
         {songs.map((row) => (
           <li key={row}>
-            <Wave catalog={catalog} seed={row} />
-            <div>
+            <Cover catalog={catalog} row={row} />
+            <span className="chip-text">
               <strong>{catalog.name[row]}</strong>
               <small>{catalog.artist[row]}</small>
-            </div>
+            </span>
             <button
               type="button"
-              className="icon"
               aria-label={`Remove ${catalog.name[row]}`}
               onClick={() => {
                 onChange(songs.filter((s) => s !== row))
                 setNote(`Removed ${catalog.name[row]}.`)
               }}
             >
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg>
+              <Icon name="close" />
             </button>
           </li>
         ))}
