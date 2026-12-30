@@ -1,5 +1,7 @@
 # Cosine
 
+**Live: [cosine-music-one.vercel.app](https://cosine-music-one.vercel.app)**
+
 Pick songs you love and get twenty more that sound like them. It runs entirely in the browser: no login, no API key, no server of ours. Album covers and playback come straight from Spotify's public embeds.
 
 This started as a linear algebra project at Columbia in 2024, by Colin J. Emmanuel, Jaden Hinton and Anya Jajodia. The original scripts are still in the root of this repo. The 2026 rebuild is in `pipeline/` and `web/`.
@@ -53,6 +55,7 @@ These measure whether picks are plausible. They do not measure whether a person 
 | No Spotify Web API | Spotify closed audio features and recommendations to new apps in November 2024, and since 2026 development apps are limited to five users | The catalog is frozen; most songs are from before 2023 |
 | Rank in the browser | No cold starts, no hosting bill, nothing to keep running | A one-time download of about 2.7 MB compressed |
 | Spotify's embedded player and oEmbed covers | Both work from a track id alone, with no key | Styling is Spotify's. If covers fail to load, each song shows its wave instead |
+| Spotify's iFrame API, loaded on the first play | One press plays the song, and the button shows whether sound is really playing | Some browsers block autoplay, so there you press Spotify's button too |
 | SVD to 32 dimensions, not all 114 | Smaller download | In tuning runs, about 1.6 points of collaborator score |
 | Songs need popularity 45+ and an artist with genre data | Removes obscure duplicates and noise | Some real songs are missing |
 | Scoring written twice, in Python and TypeScript | The tests check one against the other | Two places to change |

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Cover } from './components/Cover'
-import { Icon } from './components/Icon'
 import { Grid, Pair } from './components/Matches'
+import { Player } from './components/Player'
 import { MAX_SONGS, SongPicker } from './components/SongPicker'
 import { Story } from './components/Story'
 import { TopBar } from './components/TopBar'
@@ -88,6 +88,8 @@ function Mixer({ catalog }: { catalog: CatalogWithRaw }) {
   const [songs, setSongs] = useState(() => songsFromUrl(catalog))
   const [options, setOptions] = useState(DEFAULTS)
   const [playing, setPlaying] = useState<number | null>(null)
+  const [sounding, setSounding] = useState(false)
+  const [toggles, setToggles] = useState(0)
   const matches = useMemo(() => recommend(catalog, songs, options), [catalog, songs, options])
 
   function change(next: number[]) {
@@ -100,8 +102,13 @@ function Mixer({ catalog }: { catalog: CatalogWithRaw }) {
 
   const actions = {
     playing,
+    sounding,
     canAdd: songs.length < MAX_SONGS,
-    onPlay: setPlaying,
+    onPlay: (row: number) => {
+      if (row === playing) return setToggles((n) => n + 1)
+      setToggles(0)
+      setPlaying(row)
+    },
     onAdd: (row: number) => change([...songs, row]),
   }
 
@@ -135,11 +142,7 @@ function Mixer({ catalog }: { catalog: CatalogWithRaw }) {
       )}
       <Story catalog={catalog} />
       {playing !== null && (
-        <aside className="player glass" aria-label="Player">
-          <iframe key={playing} title={`${catalog.name[playing]} on Spotify`} height="80"
-            src={`https://open.spotify.com/embed/track/${catalog.id[playing]}`} allow="autoplay; clipboard-write; encrypted-media" />
-          <button type="button" className="round" aria-label="Close player" onClick={() => setPlaying(null)}><Icon name="close" /></button>
-        </aside>
+        <Player id={catalog.id[playing]} name={catalog.name[playing]} toggles={toggles} onSound={setSounding} onClose={() => setPlaying(null)} />
       )}
     </main>
   )

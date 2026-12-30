@@ -6,7 +6,9 @@ import { Icon } from './Icon'
 import { Wave } from './Wave'
 
 export interface Actions {
+  /** The song in the player, and whether it is making sound right now. */
   playing: number | null
+  sounding: boolean
   canAdd: boolean
   onPlay: (row: number) => void
   onAdd: (row: number) => void
@@ -22,6 +24,7 @@ const spotify = (id: string) => `https://open.spotify.com/track/${id}`
 /** The closest match of all, side by side with the song it was picked for. */
 export function Pair({ catalog, match, ...actions }: OneProps) {
   const { row, closest, degrees } = match
+  const on = actions.playing === row && actions.sounding
   return (
     <section className="pair" aria-labelledby="pair-title">
       <h2 id="pair-title" className="sr">Closest match</h2>
@@ -45,8 +48,8 @@ export function Pair({ catalog, match, ...actions }: OneProps) {
             <h3>{catalog.name[row]}</h3>
             <p>{catalog.artist[row]}</p>
             <div className="pair-actions">
-              <button type="button" className="solid" aria-pressed={actions.playing === row} onClick={() => actions.onPlay(row)}>
-                <Icon name="play" />{actions.playing === row ? 'Playing' : 'Play'}
+              <button type="button" className="solid" data-on={on} onClick={() => actions.onPlay(row)}>
+                <Icon name={on ? 'pause' : 'play'} />{on ? 'Pause' : 'Play'}
               </button>
               <button type="button" className="quiet" disabled={!actions.canAdd} onClick={() => actions.onAdd(row)}>
                 <Icon name="plus" />Add
@@ -89,12 +92,13 @@ export function Grid({ catalog, matches, all, severalSongs, ...actions }: GridPr
   )
 }
 
-function Card({ catalog, match, severalSongs, playing, canAdd, onPlay, onAdd }: OneProps & { severalSongs: boolean }) {
+function Card({ catalog, match, severalSongs, playing, sounding, canAdd, onPlay, onAdd }: OneProps & { severalSongs: boolean }) {
   const { row, closest, degrees } = match
   const name = catalog.name[row]
-  const isPlaying = playing === row
+  const inPlayer = playing === row
+  const on = inPlayer && sounding
   return (
-    <li className={isPlaying ? 'card is-playing' : 'card'}>
+    <li className={inPlayer ? 'card is-playing' : 'card'}>
       <Cover catalog={catalog} row={row} />
       <Wave catalog={catalog} seed={closest} match={row} />
       <div className="card-text">
@@ -106,8 +110,8 @@ function Card({ catalog, match, severalSongs, playing, canAdd, onPlay, onAdd }: 
         </small>
       </div>
       <div className="card-actions">
-        <button type="button" className="round solid" aria-pressed={isPlaying} aria-label={`Play ${name} by ${catalog.artist[row]}`} onClick={() => onPlay(row)}>
-          <Icon name="play" />
+        <button type="button" className="round solid" data-on={on} aria-label={`${on ? 'Pause' : 'Play'} ${name} by ${catalog.artist[row]}`} onClick={() => onPlay(row)}>
+          <Icon name={on ? 'pause' : 'play'} />
         </button>
         <button type="button" className="round quiet" disabled={!canAdd} aria-label={`Add ${name} to your songs`} onClick={() => onAdd(row)}>
           <Icon name="plus" />
