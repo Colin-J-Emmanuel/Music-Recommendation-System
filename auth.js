@@ -18,7 +18,7 @@ async function getAccessToken() //defining an asynchronus function the gets an A
             headers: 
             {
                 'Content-Type': 'application/x-www-form-urlencoded',
-                'Authorization': `Basic ${Buffer.from(`8461896dae024efa9ce184dcc10d6907:201ad31a660843cc89e9b54a095c45bc`).toString('base64')}`
+                'Authorization': `Basic ${Buffer.from(`${process.env.SPOTIFY_CLIENT_ID}:${process.env.SPOTIFY_CLIENT_SECRET}`).toString('base64')}`
             }
         }); //basically sends a POST request to Spotify Accounts service API to get an AccessToken
         console.log('Access Token:', response.data.access_token); //The access token being printed
